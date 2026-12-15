@@ -22,6 +22,20 @@ const {
   APP_URL
 } = process.env;
 
+// Normalize Supabase URL so accidental whitespace or a trailing slash
+// does not produce malformed REST/Auth endpoints.
+const SUPABASE_BASE_URL = typeof SUPABASE_URL === 'string'
+  ? SUPABASE_URL.trim().replace(/\/+$/, '')
+  : '';
+
+function getSupabaseHostForLog() {
+  try {
+    return new URL(SUPABASE_BASE_URL).host;
+  } catch {
+    return 'invalid-or-missing-supabase-url';
+  }
+}
+
 const COOKIE_NAME = 'ea_guest';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const ALLOWED_MODES = new Set(['free', 'plus', 'pro_max']);
@@ -109,7 +123,7 @@ function setGuestCookie(res, id) {
 }
 
 async function verifySupabaseUser(accessToken) {
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+  const response = await fetch(`${SUPABASE_BASE_URL}/auth/v1/user`, {
     method: 'GET',
     headers: {
       apikey: SUPABASE_PUBLISHABLE_KEY,
@@ -137,23 +151,40 @@ async function getAuthenticatedUser(req) {
 }
 
 async function consumeQuota({ userId, guestId, mode }) {
-  const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/rpc/ea_consume_daily_quota_for_mode`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: SUPABASE_SECRET_KEY,
-        Authorization: `Bearer ${SUPABASE_SECRET_KEY}`
-      },
-      body: JSON.stringify({
-        p_user_id: userId || null,
-        p_guest_key: guestId || null,
-        p_mode: mode
-      }),
-      signal: AbortSignal.timeout(15000)
-    }
-  );
+  let response;
+
+  try {
+    response = await fetch(
+      `${SUPABASE_BASE_URL}/rest/v1/rpc/ea_consume_daily_quota_for_mode`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_SECRET_KEY,
+          Authorization: `Bearer ${SUPABASE_SECRET_KEY}`
+        },
+        body: JSON.stringify({
+          p_user_id: userId || null,
+          p_guest_key: guestId || null,
+          p_mode: mode
+        }),
+        signal: AbortSignal.timeout(15000)
+      }
+    );
+  } catch (error) {
+    // Do not automatically retry this RPC: if Supabase processed the request
+    // but the response was lost, retrying could consume the user's quota twice.
+    console.error('Supabase quota network error:', {
+      name: error?.name || 'Error',
+      message: error?.message || 'Unknown fetch error',
+      causeName: error?.cause?.name || null,
+      causeCode: error?.cause?.code || null,
+      causeMessage: error?.cause?.message || null,
+      host: getSupabaseHostForLog()
+    });
+
+    throw new Error('QUOTA_NETWORK_ERROR');
+  }
 
   const result = await response.json().catch(() => null);
 
@@ -195,7 +226,7 @@ async function supabaseAdminRequest(table, options = {}) {
   } = options;
 
   const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/${table}${query ? `?${query}` : ''}`,
+    `${SUPABASE_BASE_URL}/rest/v1/${table}${query ? `?${query}` : ''}`,
     {
       method,
       headers: {
@@ -353,7 +384,7 @@ async function sendPaymentReviewEmail({
 // ===== PAYMENT: CREATE ORDER =====
 app.post('/api/payment/orders', async (req, res) => {
   try {
-    if (!SUPABASE_URL || !SUPABASE_SECRET_KEY || !SUPABASE_PUBLISHABLE_KEY) {
+    if (!SUPABASE_BASE_URL || !SUPABASE_SECRET_KEY || !SUPABASE_PUBLISHABLE_KEY) {
       return res.status(503).json({
         error: 'Konfigurasi pembayaran belum lengkap.'
       });
@@ -653,67 +684,6 @@ app.post(
 
       if (action === 'reject') {
         await supabaseAdminRequest('ea_payment_orders', {
-          method: 'PATCH',
-          query: `id=eq.${encodeURIComponent(order.id)}&status=eq.review`,
-          body: {
-            status: 'rejected',
-            approval_token_hash: null,
-            approval_token_expires_at: null
-          }
-        });
-
-        return res.send(
-          '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pembayaran Ditolak</title><body style="font-family:Arial;background:#111827;color:white;padding:40px;text-align:center"><h1>Pembayaran ditolak</h1><p>Pesanan telah ditandai sebagai ditolak.</p></body></html>'
-        );
-      }
-
-      const now = new Date();
-      const entitlementQuery = new URLSearchParams({
-        select: 'user_id,tier,status,starts_at,expires_at',
-        user_id: `eq.${order.user_id}`,
-        tier: `eq.${order.tier}`,
-        limit: '1'
-      }).toString();
-
-      const existingRows = await supabaseAdminRequest(
-        'ea_user_entitlements',
-        { query: entitlementQuery }
-      );
-
-      const existing = Array.isArray(existingRows) ? existingRows[0] : null;
-      const oldExpiry = existing?.expires_at
-        ? new Date(existing.expires_at)
-        : null;
-
-      const stillActive =
-        existing &&
-        existing.status === 'active' &&
-        oldExpiry &&
-        oldExpiry.getTime() > now.getTime();
-
-      const startsAt = stillActive && existing.starts_at
-        ? existing.starts_at
-        : now.toISOString();
-
-      const baseDate = stillActive ? oldExpiry : now;
-      const expiresAt = new Date(
-        baseDate.getTime() + 365 * 24 * 60 * 60 * 1000
-      ).toISOString();
-
-      await supabaseAdminRequest('ea_user_entitlements', {
-        method: 'POST',
-        query: 'on_conflict=user_id,tier',
-        prefer: 'resolution=merge-duplicates,return=minimal',
-        body: {
-          user_id: order.user_id,
-          tier: order.tier,
-          status: 'active',
-          starts_at: startsAt,
-          expires_at: expiresAt
-        }
-      });
-
-      await supabaseAdminRequest('ea_payment_orders', {
         method: 'PATCH',
         query: `id=eq.${encodeURIComponent(order.id)}&status=eq.review`,
         body: {
@@ -742,7 +712,7 @@ app.post(
 app.get('/api/health', (_req, res) => {
   const envCheck = {
     groq: Boolean(process.env.GROQ_API_KEY),
-    supabaseUrl: Boolean(process.env.SUPABASE_URL),
+    supabaseUrl: Boolean(SUPABASE_BASE_URL),
     supabasePublishableKey: Boolean(process.env.SUPABASE_PUBLISHABLE_KEY),
     supabaseSecretKey: Boolean(process.env.SUPABASE_SECRET_KEY),
     guestTokenSecret: Boolean(process.env.GUEST_TOKEN_SECRET),
@@ -780,7 +750,7 @@ app.post('/api/chat', async (req, res) => {
   try {
     if (
       !GROQ_API_KEY ||
-      !SUPABASE_URL ||
+      !SUPABASE_BASE_URL ||
       !SUPABASE_PUBLISHABLE_KEY ||
       !SUPABASE_SECRET_KEY ||
       !GUEST_TOKEN_SECRET
