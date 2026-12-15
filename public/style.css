@@ -1591,3 +1591,48 @@ body .ea-payment-secondary{border-color:#e3e0f2!important;color:#625c9e!importan
  .prompt-card:nth-child(2){animation-delay:.06s}.prompt-card:nth-child(3){animation-delay:.12s}.prompt-card:nth-child(4){animation-delay:.18s}
 }
 @keyframes eaSurfaceIn{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+
+
+/* MOBILE DRAWER FIX — prevent the open sidebar from looking like a split layout */
+@media (max-width: 760px) {
+  .sidebar {
+    width: min(290px, 84vw);
+    max-width: 84vw;
+    height: 100dvh;
+    min-height: 100dvh;
+    z-index: 1002;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .app-shell:has(.sidebar.open)::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    display: block;
+    background: rgba(28, 25, 58, .42);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    animation: eaDrawerBackdrop .22s ease both;
+  }
+
+  .main-area {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .mobile-menu {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+@keyframes eaDrawerBackdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell:has(.sidebar.open)::after { animation: none; }
+}
