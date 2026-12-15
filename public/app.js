@@ -1158,6 +1158,39 @@
         openConversation(conversation.id);
       });
 
+      const tools = document.createElement('span');
+      tools.className = 'ea-history-tools';
+      const rename = document.createElement('button');
+      rename.type = 'button';
+      rename.textContent = '✎';
+      rename.title = 'Ubah judul';
+      rename.setAttribute('aria-label', 'Ubah judul percakapan');
+      rename.addEventListener('click', async (event) => {
+        event.stopPropagation();
+        const nextTitle = window.prompt('Nama percakapan baru:', conversation.title || '');
+        if (!nextTitle || !nextTitle.trim()) return;
+        const { error } = await supabaseClient.from('chat_conversations')
+          .update({ title: nextTitle.trim().slice(0, 65), updated_at: new Date().toISOString() })
+          .eq('id', conversation.id).eq('user_id', currentUser.id);
+        if (error) { showAuthMessage('Judul percakapan gagal diubah.'); return; }
+        await loadChatHistory();
+      });
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '×';
+      remove.title = 'Hapus percakapan';
+      remove.setAttribute('aria-label', 'Hapus percakapan');
+      remove.addEventListener('click', async (event) => {
+        event.stopPropagation();
+        if (!window.confirm('Hapus percakapan ini secara permanen?')) return;
+        const { error } = await supabaseClient.from('chat_conversations')
+          .delete().eq('id', conversation.id).eq('user_id', currentUser.id);
+        if (error) { showAuthMessage('Percakapan gagal dihapus.'); return; }
+        if (currentConversationId === conversation.id) startNewChat();
+        await loadChatHistory();
+      });
+      tools.append(rename, remove);
+      button.append(tools);
       chatHistoryList.append(button);
     });
   }
