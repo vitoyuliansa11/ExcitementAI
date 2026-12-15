@@ -1112,12 +1112,11 @@
     input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
   }
 
-  // ===== CHAT HISTORY LIST =====
+
+  // ===== CHAT HISTORY LIST & MANAGEMENT =====
   function renderHistoryList() {
     if (!chatHistoryList) return;
-
     chatHistoryList.replaceChildren();
-
     if (!currentUser) {
       const empty = document.createElement('p');
       empty.className = 'history-empty';
@@ -1125,7 +1124,6 @@
       chatHistoryList.append(empty);
       return;
     }
-
     if (cachedConversations.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'history-empty';
@@ -1133,33 +1131,94 @@
       chatHistoryList.append(empty);
       return;
     }
-
     cachedConversations.forEach((conversation) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'history-item';
-
-      if (conversation.id === currentConversationId) {
-        button.classList.add('active');
-      }
-
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      if (conversation.id === currentConversationId) item.classList.add('active');
+      const openButton = document.createElement('button');
+      openButton.type = 'button';
+      openButton.className = 'history-open-button';
+      openButton.title = conversation.title || 'Percakapan baru';
+      openButton.addEventListener('click', () => openConversation(conversation.id));
       const icon = document.createElement('span');
       icon.className = 'history-item-icon';
       icon.textContent = '◷';
-
       const title = document.createElement('span');
       title.className = 'history-item-title';
       title.textContent = conversation.title || 'Percakapan baru';
-      title.title = conversation.title || 'Percakapan baru';
-
-      button.append(icon, title);
-
-      button.addEventListener('click', () => {
-        openConversation(conversation.id);
+      openButton.append(icon, title);
+      const actions = document.createElement('div');
+      actions.className = 'history-item-actions';
+      const renameButton = document.createElement('button');
+      renameButton.type = 'button';
+      renameButton.className = 'history-action';
+      renameButton.textContent = '✎';
+      renameButton.title = 'Ubah nama percakapan';
+      renameButton.setAttribute('aria-label', 'Ubah nama percakapan');
+      renameButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        renameConversation(conversation.id);
       });
-
-      chatHistoryList.append(button);
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.className = 'history-action danger';
+      deleteButton.textContent = '×';
+      deleteButton.title = 'Hapus percakapan';
+      deleteButton.setAttribute('aria-label', 'Hapus percakapan');
+      deleteButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        deleteConversation(conversation.id);
+      });
+      actions.append(renameButton, deleteButton);
+      item.append(openButton, actions);
+      chatHistoryList.append(item);
     });
+  }
+
+  async function renameConversation(conversationId) {
+    if (!currentUser || busy) return;
+    const conversation = cachedConversations.find((item) => item.id === conversationId);
+    if (!conversation) return;
+    const nextTitle = window.prompt('Nama baru percakapan:', conversation.title || '');
+    if (nextTitle === null) return;
+    const title = nextTitle.replace(/\s+/g, ' ').trim().slice(0, 65);
+    if (!title) {
+      showAuthMessage('Nama percakapan tidak boleh kosong.');
+      return;
+    }
+    try {
+      const { error } = await supabaseClient.from('chat_conversations')
+        .update({ title, updated_at: new Date().toISOString() })
+        .eq('id', conversationId).eq('user_id', currentUser.id);
+      if (error) throw error;
+      conversation.title = title;
+      conversation.updated_at = new Date().toISOString();
+      cachedConversations.sort((a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0));
+      renderHistoryList();
+      showAuthMessage('Nama percakapan berhasil diperbarui.');
+    } catch (error) {
+      console.error('Gagal mengubah nama percakapan:', error);
+      showAuthMessage('Nama percakapan gagal diubah. Coba lagi.');
+    }
+  }
+
+  async function deleteConversation(conversationId) {
+    if (!currentUser || busy) return;
+    const conversation = cachedConversations.find((item) => item.id === conversationId);
+    if (!conversation) return;
+    if (!window.confirm('Hapus percakapan "' + (conversation.title || 'Percakapan baru') + '"? Tindakan ini tidak dapat dibatalkan.')) return;
+    try {
+      const { error } = await supabaseClient.from('chat_conversations')
+        .delete().eq('id', conversationId).eq('user_id', currentUser.id);
+      if (error) throw error;
+      cachedConversations = cachedConversations.filter((item) => item.id !== conversationId);
+      if (currentConversationId === conversationId) startNewChat();
+      renderHistoryList();
+      showAuthMessage('Percakapan berhasil dihapus.');
+    } catch (error) {
+      console.error('Gagal menghapus percakapan:', error);
+      showAuthMessage('Percakapan gagal dihapus. Coba lagi.');
+    }
   }
 
   async function loadChatHistory() {
@@ -1278,7 +1337,10 @@
       (item) => item.role === 'user'
     );
 
-    const title = (
+    const existingTitle = currentConversationId
+      ? cachedConversations.find((item) => item.id === currentConversationId)?.title
+      : '';
+    const title = existingTitle || (
       firstUserMessage?.text || 'Percakapan baru'
     ).replace(/\s+/g, ' ').trim().slice(0, 65);
 
