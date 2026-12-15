@@ -1659,7 +1659,7 @@
   const featurePanel=document.createElement('section');
   featurePanel.className='ea-feature-panel';
   featurePanel.id='eaMemoryPanel';
-  featurePanel.innerHTML='<strong>Memori ExcitementAI</strong><small>Hanya tersimpan di browser akun ini. Tulis konteks yang ingin diingat AI. Jangan masukkan kata sandi atau informasi sensitif.</small><textarea id="eaMemoryText" maxlength="3000" placeholder="Contoh: Saya sedang belajar JavaScript dan suka penjelasan bertahap."></textarea><div><button id="eaMemorySave" type="button">Simpan memori</button> <button id="eaMemoryClear" type="button">Hapus memori</button></div>';
+  featurePanel.innerHTML='<strong>Memori ExcitementAI</strong><small>Tersimpan di akun ExcitementAI dan dapat disinkronkan lintas perangkat. Tulis konteks yang ingin diingat AI. Jangan masukkan kata sandi atau informasi sensitif.</small><textarea id="eaMemoryText" maxlength="3000" placeholder="Contoh: Saya sedang belajar JavaScript dan suka penjelasan bertahap."></textarea><div><button id="eaMemorySave" type="button">Simpan memori</button> <button id="eaMemoryClear" type="button">Hapus memori</button></div>';
   if(composerWrap) composerWrap.before(featurePanel);
   const searchPanel=document.createElement('section');
   searchPanel.className='ea-feature-panel';
