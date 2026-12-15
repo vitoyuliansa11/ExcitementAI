@@ -1516,3 +1516,78 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* ===== NEXT GENERATION EXPERIENCE — GLOBAL SURFACE REFRESH ===== */
+:root{--ea-ink:#24233d;--ea-muted:#77768f;--ea-line:#e8e6f4;--ea-violet:#7065e8;--ea-violet-deep:#5146c8}
+body{background:radial-gradient(ellipse at 82% 4%,rgba(205,198,255,.36),transparent 32%),radial-gradient(ellipse at 7% 80%,rgba(249,216,238,.28),transparent 28%),#f8f8fd;color:var(--ea-ink)}
+.app-shell{min-height:100svh}
+.sidebar{background:rgba(255,255,255,.88);border-right:1px solid rgba(220,218,241,.85);box-shadow:14px 0 45px rgba(52,45,110,.045)}
+.brand{font-size:20px;letter-spacing:-.9px}
+.brand-mark{width:34px;height:34px;border-radius:12px}
+.new-chat{min-height:46px;border-radius:14px;font-weight:700}
+.nav-item{min-height:43px;border-radius:12px;font-weight:600}
+.nav-item.active,.nav-item:hover{background:linear-gradient(100deg,#efedff,#faf9ff);box-shadow:inset 3px 0 #8175ed}
+.topbar{min-height:78px;background:rgba(255,255,255,.72);backdrop-filter:blur(22px);padding-inline:clamp(18px,4vw,64px)}
+.google-login-button{min-height:40px!important;padding:10px 15px!important;border-radius:12px!important;border-color:#dedbf4!important;box-shadow:0 5px 16px rgba(76,66,160,.06);font-weight:700!important}
+.google-login-button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(76,66,160,.12)}
+.welcome{width:min(880px,calc(100% - 52px));margin-top:clamp(48px,10vh,112px)}
+.welcome h1{font-size:clamp(46px,6.2vw,76px);line-height:1.04;letter-spacing:-3.6px;margin:24px 0 18px}
+.welcome-copy{font-size:15px;max-width:510px;line-height:1.9}
+.prompt-grid{gap:15px}
+.prompt-card{min-height:132px;padding:21px;border-radius:19px}
+.prompt-card strong{font-size:13px}
+.prompt-card small{font-size:12px}
+.prompt-icon{width:34px;height:34px;border-radius:11px}
+.composer-wrap{width:min(880px,calc(100% - 44px));margin-bottom:16px}
+.composer{border-radius:22px;padding:19px 20px 14px;box-shadow:0 20px 55px rgba(64,58,124,.11)}
+.composer textarea{font-size:15px;min-height:42px}
+.send-button{border-radius:12px;padding:11px 16px}
+.messages{width:min(920px,calc(100% - 52px));margin-top:38px}
+.message{margin-bottom:34px}
+.message.assistant .message-body{padding:18px 21px;border-radius:7px 20px 20px 20px}
+.message-text{font-size:15.5px;line-height:1.9}
+.about-view{width:min(900px,calc(100% - 48px));padding-top:70px}
+.about-hero h1{font-size:clamp(42px,6vw,66px)}
+.about-grid{gap:16px}
+.about-card{padding:24px;border-radius:19px}
+.founder-card{padding:24px;border-radius:20px}
+.page-footer{padding-top:18px}
+#authMessage{width:min(880px,calc(100% - 36px));margin:10px auto 0;border-radius:12px}
+body #eaPaymentOverlay{background:rgba(31,27,67,.38)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
+body #eaPaymentModal{max-width:520px!important;padding:27px!important;border:1px solid rgba(224,220,255,.9)!important;border-radius:25px!important;background:linear-gradient(145deg,#fff 0%,#faf9ff 100%)!important;color:#292641!important;box-shadow:0 30px 100px rgba(49,40,112,.24)!important}
+body .ea-payment-title{font:700 24px 'Space Grotesk',sans-serif!important;color:#282540!important}
+body .ea-payment-description{color:#77758f!important;line-height:1.75!important}
+body .ea-payment-close{border-color:#e8e5f6!important;background:#f6f4ff!important;color:#5d55b8!important}
+body .ea-plan-card{padding:18px!important;border:1px solid #e8e5f4!important;border-radius:17px!important;background:linear-gradient(135deg,#fff,#faf9ff)!important;box-shadow:0 7px 22px rgba(68,58,130,.055)!important;transition:transform .25s,box-shadow .25s!important}
+body .ea-plan-card:hover{transform:translateY(-3px)!important;box-shadow:0 13px 30px rgba(68,58,130,.11)!important}
+body .ea-plan-card.plus{border-color:#d9e4ff!important}
+body .ea-plan-card.pro{border-color:#d8d1ff!important;background:linear-gradient(125deg,#f8f7ff,#f0edff)!important}
+body .ea-plan-name{color:#302d4d!important;font-size:16px!important}
+body .ea-plan-price{color:#6158c4!important;font-weight:700!important}
+body .ea-plan-duration,body .ea-payment-note{color:#85829d!important}
+body .ea-plan-select,body .ea-payment-primary{border-radius:11px!important;background:linear-gradient(120deg,#8176ed,#5f54d2)!important;box-shadow:0 7px 17px rgba(100,88,210,.2)!important}
+body .ea-plan-card.plus .ea-plan-select{background:linear-gradient(120deg,#7799ee,#5c70d7)!important}
+body .ea-plan-card.pro .ea-plan-select{background:linear-gradient(120deg,#a18af0,#6d5bd9)!important}
+body .ea-order-box,body .ea-login-required{border-color:#e8e5f4!important;background:#f8f7fd!important;color:#575471!important}
+body .ea-order-row span:first-child,body .ea-payment-status{color:#77758f!important}
+body .ea-upload-label{color:#494665!important}
+body #eaProofFile{border-color:#d8d3f1!important;background:#faf9ff!important;color:#5a5777!important}
+body .ea-payment-secondary{border-color:#e3e0f2!important;color:#625c9e!important}
+@media(max-width:760px){
+ .topbar{min-height:68px;padding-inline:13px}
+ .welcome{width:calc(100% - 34px);margin-top:48px}
+ .welcome h1{font-size:clamp(40px,11vw,56px);letter-spacing:-2.4px}
+ .prompt-grid{gap:10px}
+ .prompt-card{min-height:122px;padding:15px;border-radius:16px}
+ .composer-wrap{width:calc(100% - 22px)}
+ .messages{width:calc(100% - 22px)}
+ .about-view{width:calc(100% - 30px);padding-top:40px}
+ body #eaPaymentModal{padding:20px!important;border-radius:21px!important}
+}
+@media(max-width:390px){.welcome h1{font-size:39px}.google-login-button{padding:8px 10px!important}}
+@media(prefers-reduced-motion:no-preference){
+ .sidebar,.topbar,.welcome,.about-view,.prompt-card,.composer,.founder-card{animation:eaSurfaceIn .7s cubic-bezier(.16,1,.3,1) both}
+ .prompt-card:nth-child(2){animation-delay:.06s}.prompt-card:nth-child(3){animation-delay:.12s}.prompt-card:nth-child(4){animation-delay:.18s}
+}
+@keyframes eaSurfaceIn{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
