@@ -1359,6 +1359,18 @@
     }
   }
 
+  // ===== ACCOUNT-SYNCED AI MEMORY =====
+  async function getAccountMemory() {
+    if (!currentUser) return '';
+    const { data, error } = await supabaseClient
+      .from('ea_user_memory')
+      .select('content')
+      .eq('user_id', currentUser.id)
+      .maybeSingle();
+    if (error) throw error;
+    return typeof data?.content === 'string' ? data.content : '';
+  }
+
   // ===== SEND MESSAGE TO AI =====
   async function submitMessage(text) {
     const message = (text ?? input.value).trim();
@@ -1406,7 +1418,7 @@
           history,
           mode: selectedMode,
           personality: document.querySelector('#eaPersonality')?.value || 'balanced',
-          memory: currentUser ? (localStorage.getItem('ea_memory_' + currentUser.id) || '') : ''
+          memory: currentUser ? await getAccountMemory() : ''
         })
       });
 
@@ -1658,13 +1670,56 @@
   whats.className='ea-whats-new'; whats.id='eaWhatsNew';
   whats.innerHTML='<article class="ea-whats-card"><div class="eyebrow">EXCITEMENTAI · NEXT GENERATION</div><h2>Think beyond. Version 3.0</h2><p>Workspace yang lebih personal, terarah, dan mudah dikelola.</p><ul><li><b>AI Memory</b> — konteks pilihan pengguna di setiap sesi.</li><li><b>Chat Management</b> — pencarian, ubah judul, dan hapus chat.</li><li><b>AI Personalities</b> — Tutor, Coding, Kreatif, Profesional.</li><li><b>UI Upgrade</b> — toolbar workspace baru dan panel yang responsif.</li><li><b>Smart Response</b> — arahan respons menyesuaikan gaya pilihan.</li><li><b>What’s New</b> — pusat informasi pembaruan.</li></ul><button id="eaWhatsNewClose" type="button">Mulai menjelajah</button></article>';
   document.body.append(whats);
-  const memoryKey=()=> 'ea_memory_'+(currentUser?.id||'guest');
   const memoryInput=document.querySelector('#eaMemoryText');
-  const loadMemory=()=>{if(memoryInput) memoryInput.value=currentUser?localStorage.getItem(memoryKey())||'':'';};
+  const loadMemory=async()=>{
+    if(!memoryInput) return;
+    if(!currentUser){memoryInput.value='';showAuthMessage('Login untuk mengakses AI Memory.');return;}
+    memoryInput.value='Memuat memori...';
+    try {
+      const value=await getAccountMemory();
+      memoryInput.value=value;
+      if(value) localStorage.setItem('ea_memory_'+currentUser.id,value);
+    } catch(error) {
+      console.error('Gagal memuat AI Memory:',error);
+      memoryInput.value=localStorage.getItem('ea_memory_'+currentUser.id)||'';
+      showAuthMessage('Memori cloud belum dapat dimuat. Periksa koneksi.');
+    }
+  };
   const memToggle=document.querySelector('#eaMemoryToggle');
-  memToggle?.addEventListener('click',()=>{featurePanel.classList.toggle('open');searchPanel.classList.remove('open');loadMemory();});
-  document.querySelector('#eaMemorySave')?.addEventListener('click',()=>{if(!currentUser){showAuthMessage('Login untuk menggunakan AI Memory.');return;}localStorage.setItem(memoryKey(),memoryInput.value.trim());showAuthMessage('Memori tersimpan di perangkat ini.');});
-  document.querySelector('#eaMemoryClear')?.addEventListener('click',()=>{if(currentUser)localStorage.removeItem(memoryKey());if(memoryInput)memoryInput.value='';showAuthMessage('Memori di perangkat ini dihapus.');});
+  memToggle?.addEventListener('click',()=>{featurePanel.classList.toggle('open');searchPanel.classList.remove('open');if(featurePanel.classList.contains('open'))loadMemory();});
+  document.querySelector('#eaMemorySave')?.addEventListener('click',async()=>{
+    if(!currentUser){showAuthMessage('Login untuk menggunakan AI Memory.');return;}
+    const content=memoryInput.value.trim().slice(0,3000);
+    const button=document.querySelector('#eaMemorySave');
+    button.disabled=true;
+    try {
+      const {error}=await supabaseClient.from('ea_user_memory').upsert(
+        {user_id:currentUser.id,content,updated_at:new Date().toISOString()},
+        {onConflict:'user_id'}
+      );
+      if(error) throw error;
+      localStorage.setItem('ea_memory_'+currentUser.id,content);
+      showAuthMessage('AI Memory berhasil disinkronkan ke akun kamu.');
+    } catch(error) {
+      console.error('Gagal menyimpan AI Memory:',error);
+      showAuthMessage('Memori gagal disimpan ke cloud. Coba lagi.');
+    } finally {button.disabled=false;}
+  });
+  document.querySelector('#eaMemoryClear')?.addEventListener('click',async()=>{
+    if(!currentUser){if(memoryInput)memoryInput.value='';return;}
+    const button=document.querySelector('#eaMemoryClear');
+    button.disabled=true;
+    try {
+      const {error}=await supabaseClient.from('ea_user_memory').delete().eq('user_id',currentUser.id);
+      if(error) throw error;
+      localStorage.removeItem('ea_memory_'+currentUser.id);
+      if(memoryInput)memoryInput.value='';
+      showAuthMessage('AI Memory akun berhasil dihapus.');
+    } catch(error) {
+      console.error('Gagal menghapus AI Memory:',error);
+      showAuthMessage('Memori gagal dihapus dari cloud. Coba lagi.');
+    } finally {button.disabled=false;}
+  });
   document.querySelector('#eaSearchToggle')?.addEventListener('click',()=>{searchPanel.classList.toggle('open');featurePanel.classList.remove('open');});
   document.querySelector('#eaChatSearch')?.addEventListener('input',(event)=>{const q=event.target.value.toLowerCase();document.querySelectorAll('.history-item').forEach(el=>{el.hidden=!el.textContent.toLowerCase().includes(q);});});
   document.querySelector('#eaWhatsNewOpen')?.addEventListener('click',()=>whats.classList.add('open'));
