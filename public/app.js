@@ -31,6 +31,21 @@
   const sidebar = $('#sidebar');
   const chatHistoryList = $('#chatHistoryList');
 
+  // Reliable mobile drawer backdrop (does not depend on CSS :has support).
+  const sidebarBackdrop = document.createElement('div');
+  sidebarBackdrop.id = 'sidebarBackdrop';
+  sidebarBackdrop.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(sidebarBackdrop);
+
+  function setSidebarOpen(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('open', open);
+    sidebarBackdrop.classList.toggle('visible', open && window.innerWidth <= 760);
+    document.body.classList.toggle('ea-drawer-open', open && window.innerWidth <= 760);
+  }
+
+  sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
+
   if (!input || !form || !sendButton || !messages || !welcome) {
     console.error('Elemen utama chat tidak ditemukan di index.html.');
     return;
@@ -1022,7 +1037,7 @@
       item.classList.toggle('active', item.dataset.view === view);
     });
 
-    if (sidebar) sidebar.classList.remove('open');
+    if (sidebar) setSidebarOpen(false);
   }
 
   // ===== SAFE MARKDOWN RENDERING =====
@@ -1612,7 +1627,7 @@
   const mobileMenu = $('#mobileMenu');
   if (mobileMenu && sidebar) {
     mobileMenu.addEventListener('click', () => {
-      sidebar.classList.toggle('open');
+      setSidebarOpen(!sidebar.classList.contains('open'));
     });
   }
 
@@ -1647,7 +1662,7 @@
       !sidebar.contains(event.target) &&
       !(mobileMenuButton && mobileMenuButton.contains(event.target))
     ) {
-      sidebar.classList.remove('open');
+      setSidebarOpen(false);
     }
   });
 
