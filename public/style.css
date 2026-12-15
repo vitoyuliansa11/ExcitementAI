@@ -1297,3 +1297,34 @@ button {
     transition-duration: .01ms !important;
   }
   }
+
+
+/* ===== EXCITEMENTAI PREMIUM REFRESH ===== */
+:root { --ea-accent: #6659d9; --ea-accent-soft: #f1efff; }
+.app-shell { background: linear-gradient(135deg,#fafaff 0%,#f7f8ff 52%,#f4f2ff 100%); }
+.sidebar { background:rgba(255,255,255,.94);border-right-color:rgba(218,216,241,.8);box-shadow:8px 0 35px rgba(64,58,124,.035); }
+.new-chat { border-color:#d9d5ff;background:linear-gradient(135deg,#f7f6ff,#efedff);box-shadow:0 8px 22px rgba(103,94,213,.07); }
+.new-chat:hover { box-shadow:0 12px 25px rgba(103,94,213,.13); }
+.topbar { background:rgba(255,255,255,.76);backdrop-filter:blur(18px);border-bottom:1px solid rgba(226,225,242,.8); }
+.welcome h1 { background:linear-gradient(110deg,#282544 8%,#655bd1 55%,#8d78dc 100%);-webkit-background-clip:text;background-clip:text;color:transparent; }
+.prompt-card { border-color:rgba(220,218,244,.95);box-shadow:0 8px 25px rgba(60,54,120,.045);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
+.prompt-card:hover { transform:translateY(-3px);border-color:#c6c0fa;box-shadow:0 15px 32px rgba(86,76,175,.10); }
+.composer { border-color:rgba(211,208,240,.95);box-shadow:0 16px 42px rgba(64,58,124,.09); }
+.composer:focus-within { border-color:#aaa1f3;box-shadow:0 16px 42px rgba(103,94,213,.15); }
+.send-button { box-shadow:0 6px 16px rgba(99,86,217,.2);transition:transform .18s ease,box-shadow .18s ease; }
+.send-button:hover:not(:disabled) { transform:translateY(-2px);box-shadow:0 9px 22px rgba(99,86,217,.28); }
+.message.assistant .message-body { padding:16px 18px;border:1px solid rgba(229,227,245,.85);border-radius:5px 18px 18px 18px;background:rgba(255,255,255,.74);box-shadow:0 8px 25px rgba(54,48,108,.035); }
+.message.user .message-body { box-shadow:0 8px 20px rgba(99,86,217,.12); }
+.history-item { display:flex;align-items:center;gap:4px;width:100%;min-width:0;padding:3px 4px 3px 8px;border-radius:10px;transition:background .18s ease,color .18s ease; }
+.history-item:hover,.history-item.active { background:#f0efff;color:#554acb; }
+.history-open-button { display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:7px 3px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit; }
+.history-item-icon { flex:0 0 auto;opacity:.72; }
+.history-item-title { display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.history-item-actions { display:flex;flex:0 0 auto;gap:2px;opacity:.72; }
+.history-action { width:27px;height:27px;border:0;border-radius:7px;background:transparent;color:#716b9e;font-size:15px;cursor:pointer; }
+.history-action:hover { background:#e5e2ff;color:#5146bd; }
+.history-action.danger:hover { background:#feecec;color:#c24141; }
+.history-item:focus-within .history-item-actions,.history-item:hover .history-item-actions { opacity:1; }
+button:focus-visible,textarea:focus-visible,input:focus-visible { outline:3px solid rgba(116,105,226,.28);outline-offset:2px; }
+@media(max-width:760px) { .history-item-actions{opacity:1}.message.assistant .message-body{padding:13px 14px}.topbar{background:rgba(255,255,255,.94)} }
+@media(prefers-reduced-motion:reduce) { .prompt-card,.send-button,.history-item{transition:none!important} }
