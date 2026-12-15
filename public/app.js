@@ -1158,39 +1158,6 @@
         openConversation(conversation.id);
       });
 
-      const tools = document.createElement('span');
-      tools.className = 'ea-history-tools';
-      const rename = document.createElement('button');
-      rename.type = 'button';
-      rename.textContent = '✎';
-      rename.title = 'Ubah judul';
-      rename.setAttribute('aria-label', 'Ubah judul percakapan');
-      rename.addEventListener('click', async (event) => {
-        event.stopPropagation();
-        const nextTitle = window.prompt('Nama percakapan baru:', conversation.title || '');
-        if (!nextTitle || !nextTitle.trim()) return;
-        const { error } = await supabaseClient.from('chat_conversations')
-          .update({ title: nextTitle.trim().slice(0, 65), updated_at: new Date().toISOString() })
-          .eq('id', conversation.id).eq('user_id', currentUser.id);
-        if (error) { showAuthMessage('Judul percakapan gagal diubah.'); return; }
-        await loadChatHistory();
-      });
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.textContent = '×';
-      remove.title = 'Hapus percakapan';
-      remove.setAttribute('aria-label', 'Hapus percakapan');
-      remove.addEventListener('click', async (event) => {
-        event.stopPropagation();
-        if (!window.confirm('Hapus percakapan ini secara permanen?')) return;
-        const { error } = await supabaseClient.from('chat_conversations')
-          .delete().eq('id', conversation.id).eq('user_id', currentUser.id);
-        if (error) { showAuthMessage('Percakapan gagal dihapus.'); return; }
-        if (currentConversationId === conversation.id) startNewChat();
-        await loadChatHistory();
-      });
-      tools.append(rename, remove);
-      button.append(tools);
       chatHistoryList.append(button);
     });
   }
@@ -1404,9 +1371,7 @@
         body: JSON.stringify({
           message,
           history,
-          mode: selectedMode,
-          personality: document.querySelector('#eaPersonality')?.value || 'balanced',
-          memory: currentUser ? (localStorage.getItem('ea_memory_' + currentUser.id) || '') : ''
+          mode: selectedMode
         })
       });
 
@@ -1623,56 +1588,6 @@
       sidebar.classList.remove('open');
     }
   });
-
-
-  // ===== NEXT GENERATION WORKSPACE =====
-  const eaFeatureStyle = document.createElement('style');
-  eaFeatureStyle.textContent = `
-    .ea-feature-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px auto 12px;width:min(900px,calc(100% - 36px))}
-    .ea-feature-bar select,.ea-feature-bar button,.ea-feature-panel input,.ea-feature-panel textarea{border:1px solid #e5e1f2;border-radius:10px;background:#fff;color:#37334f;padding:9px 11px;font:500 12px 'DM Sans',sans-serif}
-    .ea-feature-bar button{cursor:pointer}.ea-feature-panel{width:min(900px,calc(100% - 36px));margin:8px auto;padding:14px;border:1px solid #e7e3f4;border-radius:14px;background:#fff;display:none;gap:9px}
-    .ea-feature-panel.open{display:grid}.ea-feature-panel textarea{width:100%;min-height:86px;resize:vertical}.ea-feature-panel small{color:#77748e}
-    .ea-history-tools{display:flex;gap:5px;margin-left:auto}.ea-history-tools button{border:0;background:transparent;color:#7469c7;cursor:pointer;padding:4px}
-    .ea-whats-new{position:fixed;inset:0;background:#17152b99;z-index:99990;display:none;place-items:center;padding:18px}.ea-whats-new.open{display:grid}
-    .ea-whats-card{max-width:480px;width:100%;background:#fff;border-radius:22px;padding:24px;box-shadow:0 24px 80px #17152b44;color:#29263e}
-    .ea-whats-card h2{font:700 25px 'Space Grotesk',sans-serif;margin:4px 0 8px}.ea-whats-card li{margin:8px 0;font-size:13px;line-height:1.5}.ea-whats-card button{border:0;border-radius:10px;padding:11px 16px;background:#6958d5;color:white;font-weight:700;cursor:pointer}
-    .ea-toolbar-label{font-size:11px;color:#77748e;font-weight:700}
-  `;
-  document.head.append(eaFeatureStyle);
-  const featureBar=document.createElement('div');
-  featureBar.className='ea-feature-bar';
-  featureBar.innerHTML='<label class="ea-toolbar-label" for="eaPersonality">GAYA AI</label><select id="eaPersonality" aria-label="Gaya AI"><option value="balanced">Seimbang</option><option value="study">Tutor belajar</option><option value="coding">Coding</option><option value="creative">Kreatif</option><option value="professional">Profesional</option></select><button id="eaMemoryToggle" type="button">✧ AI Memory</button><button id="eaSearchToggle" type="button">⌕ Cari chat</button><button id="eaWhatsNewOpen" type="button">✦ What's New</button>';
-  const composerWrap=document.querySelector('.composer-wrap');
-  if(composerWrap) composerWrap.before(featureBar);
-  const featurePanel=document.createElement('section');
-  featurePanel.className='ea-feature-panel';
-  featurePanel.id='eaMemoryPanel';
-  featurePanel.innerHTML='<strong>Memori ExcitementAI</strong><small>Hanya tersimpan di browser akun ini. Tulis konteks yang ingin diingat AI. Jangan masukkan kata sandi atau informasi sensitif.</small><textarea id="eaMemoryText" maxlength="3000" placeholder="Contoh: Saya sedang belajar JavaScript dan suka penjelasan bertahap."></textarea><div><button id="eaMemorySave" type="button">Simpan memori</button> <button id="eaMemoryClear" type="button">Hapus memori</button></div>';
-  if(composerWrap) composerWrap.before(featurePanel);
-  const searchPanel=document.createElement('section');
-  searchPanel.className='ea-feature-panel';
-  searchPanel.id='eaSearchPanel';
-  searchPanel.innerHTML='<strong>Cari percakapan</strong><input id="eaChatSearch" type="search" placeholder="Cari judul percakapan..."><small>Hasil menyaring riwayat yang tersedia.</small>';
-  if(composerWrap) composerWrap.before(searchPanel);
-  const whats=document.createElement('div');
-  whats.className='ea-whats-new'; whats.id='eaWhatsNew';
-  whats.innerHTML='<article class="ea-whats-card"><div class="eyebrow">EXCITEMENTAI · NEXT GENERATION</div><h2>Think beyond. Version 3.0</h2><p>Workspace yang lebih personal, terarah, dan mudah dikelola.</p><ul><li><b>AI Memory</b> — konteks pilihan pengguna di setiap sesi.</li><li><b>Chat Management</b> — pencarian, ubah judul, dan hapus chat.</li><li><b>AI Personalities</b> — Tutor, Coding, Kreatif, Profesional.</li><li><b>UI Upgrade</b> — toolbar workspace baru dan panel yang responsif.</li><li><b>Smart Response</b> — arahan respons menyesuaikan gaya pilihan.</li><li><b>What’s New</b> — pusat informasi pembaruan.</li></ul><button id="eaWhatsNewClose" type="button">Mulai menjelajah</button></article>';
-  document.body.append(whats);
-  const memoryKey=()=> 'ea_memory_'+(currentUser?.id||'guest');
-  const memoryInput=document.querySelector('#eaMemoryText');
-  const loadMemory=()=>{if(memoryInput) memoryInput.value=currentUser?localStorage.getItem(memoryKey())||'':'';};
-  const memToggle=document.querySelector('#eaMemoryToggle');
-  memToggle?.addEventListener('click',()=>{featurePanel.classList.toggle('open');searchPanel.classList.remove('open');loadMemory();});
-  document.querySelector('#eaMemorySave')?.addEventListener('click',()=>{if(!currentUser){showAuthMessage('Login untuk menggunakan AI Memory.');return;}localStorage.setItem(memoryKey(),memoryInput.value.trim());showAuthMessage('Memori tersimpan di perangkat ini.');});
-  document.querySelector('#eaMemoryClear')?.addEventListener('click',()=>{if(currentUser)localStorage.removeItem(memoryKey());if(memoryInput)memoryInput.value='';showAuthMessage('Memori di perangkat ini dihapus.');});
-  document.querySelector('#eaSearchToggle')?.addEventListener('click',()=>{searchPanel.classList.toggle('open');featurePanel.classList.remove('open');});
-  document.querySelector('#eaChatSearch')?.addEventListener('input',(event)=>{const q=event.target.value.toLowerCase();document.querySelectorAll('.history-item').forEach(el=>{el.hidden=!el.textContent.toLowerCase().includes(q);});});
-  document.querySelector('#eaWhatsNewOpen')?.addEventListener('click',()=>whats.classList.add('open'));
-  document.querySelector('#eaWhatsNewClose')?.addEventListener('click',()=>whats.classList.remove('open'));
-  document.querySelector('#eaPersonality')?.addEventListener('change',(event)=>{localStorage.setItem('ea_personality',event.target.value);});
-  const savedPersonality=localStorage.getItem('ea_personality');
-  if(savedPersonality&&document.querySelector('#eaPersonality'))document.querySelector('#eaPersonality').value=savedPersonality;
-  const originalSubmitMessage=submitMessage;
 
   // ===== INITIAL STATE =====
   renderHistoryList();
