@@ -684,6 +684,67 @@ app.post(
 
       if (action === 'reject') {
         await supabaseAdminRequest('ea_payment_orders', {
+          method: 'PATCH',
+          query: `id=eq.${encodeURIComponent(order.id)}&status=eq.review`,
+          body: {
+            status: 'rejected',
+            approval_token_hash: null,
+            approval_token_expires_at: null
+          }
+        });
+
+        return res.send(
+          '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pembayaran Ditolak</title><body style="font-family:Arial;background:#111827;color:white;padding:40px;text-align:center"><h1>Pembayaran ditolak</h1><p>Pesanan telah ditandai sebagai ditolak.</p></body></html>'
+        );
+      }
+
+      const now = new Date();
+      const entitlementQuery = new URLSearchParams({
+        select: 'user_id,tier,status,starts_at,expires_at',
+        user_id: `eq.${order.user_id}`,
+        tier: `eq.${order.tier}`,
+        limit: '1'
+      }).toString();
+
+      const existingRows = await supabaseAdminRequest(
+        'ea_user_entitlements',
+        { query: entitlementQuery }
+      );
+
+      const existing = Array.isArray(existingRows) ? existingRows[0] : null;
+      const oldExpiry = existing?.expires_at
+        ? new Date(existing.expires_at)
+        : null;
+
+      const stillActive =
+        existing &&
+        existing.status === 'active' &&
+        oldExpiry &&
+        oldExpiry.getTime() > now.getTime();
+
+      const startsAt = stillActive && existing.starts_at
+        ? existing.starts_at
+        : now.toISOString();
+
+      const baseDate = stillActive ? oldExpiry : now;
+      const expiresAt = new Date(
+        baseDate.getTime() + 365 * 24 * 60 * 60 * 1000
+      ).toISOString();
+
+      await supabaseAdminRequest('ea_user_entitlements', {
+        method: 'POST',
+        query: 'on_conflict=user_id,tier',
+        prefer: 'resolution=merge-duplicates,return=minimal',
+        body: {
+          user_id: order.user_id,
+          tier: order.tier,
+          status: 'active',
+          starts_at: startsAt,
+          expires_at: expiresAt
+        }
+      });
+
+      await supabaseAdminRequest('ea_payment_orders', {
         method: 'PATCH',
         query: `id=eq.${encodeURIComponent(order.id)}&status=eq.review`,
         body: {
