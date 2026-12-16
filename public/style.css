@@ -1676,3 +1676,19 @@ body .ea-payment-secondary{border-color:#e3e0f2!important;color:#625c9e!importan
 @media (prefers-reduced-motion: reduce) {
   #sidebar { transition: none !important; }
 }
+
+
+/* FINAL MOBILE DRAWER WIDTH + BACKDROP OVERRIDE */
+@media screen and (max-width: 760px) {
+  #sidebar {
+    width: min(260px, 76vw) !important;
+    max-width: 76vw !important;
+    right: auto !important;
+  }
+  #sidebarBackdrop.visible {
+    display: block !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    background: rgba(20, 18, 38, .58) !important;
+  }
+}
