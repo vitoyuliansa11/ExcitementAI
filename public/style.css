@@ -1692,3 +1692,35 @@ body .ea-payment-secondary{border-color:#e3e0f2!important;color:#625c9e!importan
     background: rgba(20, 18, 38, .58) !important;
   }
 }
+
+
+/* FIX: cinematic entrance animation was overriding the drawer's hidden transform */
+@media screen and (max-width: 760px) {
+  #sidebar {
+    animation: none !important;
+    transform: translate3d(-105%, 0, 0) !important;
+    transition: transform .24s ease !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #sidebar.open {
+    transform: translate3d(0, 0, 0) !important;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  #sidebarBackdrop {
+    display: none;
+    pointer-events: none;
+  }
+  #sidebarBackdrop.visible {
+    display: block !important;
+    pointer-events: auto;
+  }
+  #mobileMenu {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10002;
+  }
+}
