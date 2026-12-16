@@ -35,7 +35,9 @@
   const sidebarBackdrop = document.createElement('div');
   sidebarBackdrop.id = 'sidebarBackdrop';
   sidebarBackdrop.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(sidebarBackdrop);
+  // Keep backdrop in the app stacking context so the sidebar (z-index 10001) stays sharp above it.
+  const appShell = $('.app-shell');
+  (appShell || document.body).appendChild(sidebarBackdrop);
 
   function setSidebarOpen(open) {
     if (!sidebar) return;
