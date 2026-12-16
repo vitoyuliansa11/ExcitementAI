@@ -1724,3 +1724,17 @@ body .ea-payment-secondary{border-color:#e3e0f2!important;color:#625c9e!importan
     z-index: 10002;
   }
 }
+
+
+/* DRAWER LAYER ORDER: sidebar must render above the dimming backdrop */
+@media screen and (max-width: 760px) {
+  .app-shell {
+    isolation: isolate;
+  }
+  #sidebar {
+    z-index: 10003 !important;
+  }
+  #sidebarBackdrop.visible {
+    z-index: 10002 !important;
+  }
+}
