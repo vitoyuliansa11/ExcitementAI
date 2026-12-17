@@ -17,6 +17,22 @@
     SUPABASE_PUBLISHABLE_KEY
   );
 
+
+  // Aurevex AI theme switcher (saved locally; defaults to system preference).
+  const themeToggle = $('#themeToggle');
+  const savedTheme = localStorage.getItem('aurevex-theme');
+  const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = savedTheme || (systemDark ? 'dark' : 'light');
+  if (themeToggle) {
+    themeToggle.textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '◐';
+    themeToggle.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem('aurevex-theme', next);
+      themeToggle.textContent = next === 'dark' ? '☀' : '◐';
+    });
+  }
+
   // ===== ELEMENTS =====
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -525,7 +541,7 @@
     const title = document.createElement('h2');
     title.className = 'ea-payment-title';
     title.id = 'eaPaymentTitle';
-    title.textContent = 'Upgrade ExcitementAI';
+    title.textContent = 'Upgrade Aurevex AI';
 
     const close = document.createElement('button');
     close.type = 'button';
@@ -721,7 +737,7 @@
     const qr = document.createElement('img');
     qr.className = 'ea-qris-image';
     qr.src = qrisUrl;
-    qr.alt = 'QRIS pembayaran ExcitementAI';
+    qr.alt = 'QRIS pembayaran Aurevex AI';
     qr.loading = 'eager';
 
     const instruction = document.createElement('p');
@@ -1032,7 +1048,7 @@
     const crumb = $('#crumbCurrent');
 
     if (crumb) {
-      crumb.textContent = about ? 'Tentang ExcitementAI' : 'AI Assistant';
+      crumb.textContent = about ? 'Tentang Aurevex AI' : 'AI Assistant';
     }
 
     $$('.nav-item').forEach((item) => {
@@ -1081,7 +1097,7 @@
 
     const name = document.createElement('div');
     name.className = 'message-name';
-    name.textContent = role === 'user' ? 'Kamu' : 'ExcitementAI';
+    name.textContent = role === 'user' ? 'Kamu' : 'Aurevex AI';
 
     const content = document.createElement('div');
     content.className = 'message-text';
