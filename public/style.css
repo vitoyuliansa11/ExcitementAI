@@ -1738,3 +1738,20 @@ body .ea-payment-secondary{border-color:#e3e0f2!important;color:#625c9e!importan
     z-index: 10002 !important;
   }
 }
+
+
+/* AUREVEX AI — hybrid theme foundation */
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; --ink:#eef2ff; --muted:#a4aec4; --line:#27334b; --paper:#151f33; --bg:#0b1220; --purple:#8ba7ff; --purple-dark:#6d8cff; --shadow:0 18px 55px rgba(0,0,0,.28); }
+:root[data-theme="dark"] html, :root[data-theme="dark"] body { background:#0b1220; color:#eef2ff; }
+:root[data-theme="dark"] .sidebar { background:rgba(15,23,42,.94); border-color:#26334b; }
+:root[data-theme="dark"] .brand, :root[data-theme="dark"] .crumb strong, :root[data-theme="dark"] .prompt-card strong, :root[data-theme="dark"] .message-text, :root[data-theme="dark"] .welcome h1, :root[data-theme="dark"] .about-hero h1 { color:#eef2ff; }
+:root[data-theme="dark"] .topbar { background:rgba(11,18,32,.88); border-color:#26334b; }
+:root[data-theme="dark"] .new-chat, :root[data-theme="dark"] .model-pill, :root[data-theme="dark"] .icon-button, :root[data-theme="dark"] .mobile-menu, :root[data-theme="dark"] .prompt-card, :root[data-theme="dark"] .status-card { background:#17233a; border-color:#2b3a55; color:#dbe6ff; }
+:root[data-theme="dark"] .nav-item { color:#aab6ce; }
+:root[data-theme="dark"] .nav-item.active, :root[data-theme="dark"] .nav-item:hover, :root[data-theme="dark"] .history-item.active { background:#243354; color:#b8c9ff; }
+:root[data-theme="dark"] .welcome-copy, :root[data-theme="dark"] .prompt-card small, :root[data-theme="dark"] .side-label, :root[data-theme="dark"] .profile-copy small { color:#9ba9c2; }
+:root[data-theme="dark"] .message-text p, :root[data-theme="dark"] .message-text li { color:#dce5f5; }
+:root[data-theme="dark"] .message-text pre, :root[data-theme="dark"] .message-text code { background:#1b2942; color:#dce5f5; border-color:#30415e; }
+:root[data-theme="dark"] .message-text blockquote { background:#1b2942; color:#c8d5ed; }
+:root[data-theme="dark"] .ambient { opacity:.12; }
