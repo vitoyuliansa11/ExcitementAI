@@ -1,17 +1,13 @@
 {
-  "name": "aurevex-ai",
+  "name": "excitementai",
   "version": "2.0.0",
   "private": true,
-  "description": "Aurevex AI — an AI chat experience powered by Groq, Supabase, and Express.",
+  "description": "ExcitementAI — an AI chat experience powered by Groq, Supabase, and Express.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
     "check": "node --check index.js && node --check public/app.js"
   },
-  "engines": {
-    "node": ">=20"
-  },
-  "dependencies": {
-    "express": "^5.1.0"
-  }
+  "engines": { "node": ">=20" },
+  "dependencies": { "express": "^5.1.0" }
 }
