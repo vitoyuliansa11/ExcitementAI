@@ -60,6 +60,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/intro.css">
 
   <style>
     .google-login-button {
@@ -193,6 +194,21 @@
 </head>
 
 <body>
+  <section id="cinematicIntro" aria-label="Opening ExcitementAI">
+    <div class="intro-backdrop" aria-hidden="true"></div>
+    <div class="intro-grid" aria-hidden="true"></div>
+    <div class="intro-orb" aria-hidden="true"></div>
+    <span class="intro-spark s1" aria-hidden="true"></span><span class="intro-spark s2" aria-hidden="true"></span>
+    <span class="intro-spark s3" aria-hidden="true"></span><span class="intro-spark s4" aria-hidden="true"></span>
+    <div class="intro-content">
+      <div class="intro-brand"><span class="intro-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Excitement<span style="color:#aaa4ff">AI</span></span></div>
+      <p class="intro-kicker">A NEW SPACE FOR BIG IDEAS</p>
+      <h1>Think beyond.<span>Make it happen.</span></h1>
+      <p class="intro-description">Tempat ide berkembang, pertanyaan menemukan arah, dan kemungkinan baru dimulai.</p>
+      <div class="intro-actions"><button class="intro-enter" type="button" data-intro-enter>Masuk ke workspace <span aria-hidden="true">↗</span></button><button class="intro-skip" type="button" data-intro-enter>Lewati intro</button></div>
+    </div>
+    <div class="intro-foot">EXCITEMENTAI · THINK BEYOND</div>
+  </section>
   <div class="ambient ambient-one"></div>
   <div class="ambient ambient-two"></div>
 
@@ -371,6 +387,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.16/dist/purify.min.js"></script>
+  <script src="/intro.js" defer></script>
   <script src="/app.js" defer></script>
   </body>
   
